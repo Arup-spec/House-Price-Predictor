@@ -1,41 +1,24 @@
-# House Price Prediction System (Indian Metro Real Estate)
+# EstateIQ — AI-Powered Real Estate Valuation & Investment Intelligence Platform
 
-An end-to-end, modular Machine Learning system that predicts residential property selling prices across six major Indian metropolitan cities (**Bangalore, Chennai, Delhi, Hyderabad, Kolkata, and Mumbai**) using **Scikit-learn Pipelines**, leak-free preprocessing, cross-validated regression modeling, saved artifacts, unit tests, and a decoupled Streamlit UI.
-
----
-
-## Problem Statement & Objectives
-
-Real-world Indian property portals contain duplicate listings, disguised missing values, cross-city neighborhood name collisions, high-cardinality localities, and extreme price skewness. Basic notebook scripts often leak validation data, ignore disguised sentinels, or fail when connected to a live frontend.
-
-**Objectives:**
-- Build a reproducible, production-style Python ML pipeline (not a single monolithic notebook).
-- Prevent data leakage by fitting all imputers, scalers, and encoders strictly on training data inside `ColumnTransformer` + `Pipeline`.
-- Compare **Linear Regression**, **Random Forest Regressor**, and **Gradient Boosting Regressor** objectively using identical 5-fold cross-validation splits.
-- Persist the best model and metadata (`artifacts/`) and expose a clean, validated prediction API (`src/predict.py`) consumed by both unit tests and `app.py`.
+**EstateIQ** is a production-structured, multi-page Machine Learning real estate analytics platform covering six major Indian metropolitan markets (**Bangalore, Chennai, Delhi, Hyderabad, Kolkata, and Mumbai**). It transforms raw residential listing data into explainable property valuations, side-by-side comparisons, market heatmaps, rental ROI analytics, EMI schedules, downloadable PDF reports, and bulk CSV scoring.
 
 ---
 
-## Technology Stack
+## Core Capabilities
 
-- **Language:** Python 3.13
-- **Data & Numerics:** Pandas, NumPy
-- **Machine Learning:** Scikit-learn (`LinearRegression`, `RandomForestRegressor`, `GradientBoostingRegressor`, `Pipeline`, `ColumnTransformer`, `TransformedTargetRegressor`, `SimpleImputer`, `OneHotEncoder`, `StandardScaler`, `train_test_split`, `RandomizedSearchCV`, `cross_validate`)
-- **Visualization:** Matplotlib, Seaborn
-- **Persistence & Testing:** Joblib, Pytest
-- **Frontend:** Streamlit (`app.py`, strictly decoupled from training code)
-
----
-
-## Dataset Description
-
-The combined dataset ([data/house_data.csv](data/house_data.csv)) merges real residential property listings from six Indian metro CSVs (`Bangalore.csv`, `Chennai.csv`, `Delhi.csv`, `Hyderabad.csv`, `Kolkata.csv`, `Mumbai.csv`):
-
-- **Raw Volume:** `32,963` rows × `41` columns (`3,828` exact duplicates removed → `29,135` unique listings)
-- **Target Variable:** `Price` (in INR; ranges from `INR 20.00 Lakh` to `INR 85.46 Cr`, median `INR 67.11 Lakh`, raw skewness `13.92`)
-- **Core Features:** `City`, `Location` (`1,790` unique `(City, Location)` pairs; `12` location names overlap across cities), `Area` (sq. ft.), `No. of Bedrooms`, `Resale` (`0` = New, `1` = Resale)
-- **Amenities & Furnishing Proxies (35 binary columns):** `CarParking`, `LiftAvailable`, `PowerBackup`, `24X7Security`, `Gymnasium`, `SwimmingPool`, `ClubHouse`, `AC`, `BED`, `Sofa`, `TV`, `Wardrobe`, `Refrigerator`, etc.
-- **Disguised Missingness Discovery:** Explicit `NaN` count is `0`, yet **`71.8%` of unique listings** (`20,909` rows) encode undisclosed amenities as sentinel **`9`** — varying from **`4.2%`** in Hyderabad to **`99.1%`** in Kolkata (Missing Not At Random).
+| Module | Capability | Implementation |
+|---|---|---|
+| **Smart Property Valuation** | Point estimate, Price/Sq.Ft., Reliability Tier, 80% empirical OOF interval, local SHAP drivers, PDF export | `pages/1_Property_Valuation.py`, `src/predict.py` |
+| **Market Insights & Heatmap** | Interactive Plotly market charts, expensive/affordable localities, Locality × BHK median price heatmap | `pages/2_Market_Insights.py`, `src/market_analysis.py` |
+| **Property Comparison Tool** | Side-by-side 2 or 3 property evaluation with lowest price, lowest price/sq. ft., and area highlights | `pages/3_Compare_Properties.py` |
+| **Investment & ROI Analyzer** | Gross/Net rental yield, Cash-on-Cash return, break-even horizon, multi-year cash-flow schedule | `pages/4_Investment_Analyzer.py`, `src/investment.py` |
+| **Home Loan EMI Calculator** | Reducing-balance EMI, optional monthly prepayment savings, affordability ratio, CSV schedule | `pages/5_EMI_Calculator.py`, `src/emi.py` |
+| **Explainable AI & What-If** | Global & local SHAP (`TreeExplainer`) charts plus live baseline vs. modified scenario comparison | `pages/6_Explainable_AI.py`, `src/explainability.py` |
+| **AI Real Estate Assistant** | Data-grounded Q&A backed by historical dataset queries, active valuation & financial formulas | `pages/7_AI_Assistant.py`, `src/assistant.py` |
+| **Prediction History & PDF** | Session-isolated SQLite persistence (`data/processed/estateiq.db`) + `fpdf2` PDF export | `pages/8_Prediction_History.py`, `src/storage.py`, `src/report_generator.py` |
+| **Bulk CSV Prediction** | Row-level schema validation (`validate_bulk_dataframe`), transparent error reporting, batch scoring | `pages/9_Bulk_Prediction.py`, `src/validation.py` |
+| **Model Performance Centre** | 5-model CV/test comparison, Nested CV, city-wise metrics, residual & feature diagnostics | `pages/10_Model_Performance.py`, `src/evaluate.py` |
+| **Admin & Monitoring** | Dataset quality audit, model metadata, anonymized usage counts, feature drift Z-score checks | `pages/11_Admin_Monitoring.py` |
 
 ---
 
@@ -43,127 +26,129 @@ The combined dataset ([data/house_data.csv](data/house_data.csv)) merges real re
 
 ```text
 House-Price-Predictor/
+├── app.py                              # Streamlit st.navigation entrypoint
+├── requirements.txt                    # Pinned Python 3.13 tested dependencies
+├── .streamlit/
+│   └── config.toml                     # Light & Dark themes + static asset serving
 ├── data/
-│   ├── raw/                        # Individual city CSVs
-│   └── house_data.csv              # Combined multi-city dataset
-├── notebooks/
-│   └── exploratory_analysis.ipynb  # Interactive EDA storytelling notebook
-├── src/
-│   ├── config.py                   # Centralized paths, schemas & constants
-│   ├── data_utils.py               # Download, schema validation & inspection
-│   ├── eda.py                      # Reproducible EDA & 7 saved plots
-│   ├── preprocessing.py            # Custom feature engineer + ColumnTransformer
-│   ├── train.py                    # Tuning, 5-fold CV & model selection
-│   ├── evaluate.py                 # Metrics, CSV comparison & diagnostic plots
-│   └── predict.py                  # Validated inference backend & CLI demo
+│   ├── raw/                            # 6 per-city Indian housing CSVs
+│   ├── processed/                      # Runtime SQLite history DB (gitignored)
+│   └── house_data.csv                  # Combined 32,963-row dataset
+├── models/
+│   ├── best_model.joblib               # Winning end-to-end Pipeline
+│   └── preprocessing_pipeline.joblib   # Standalone fitted preprocessor
 ├── artifacts/
-│   ├── best_model.joblib           # Saved winning Pipeline
-│   └── metadata.json               # Model config, metrics, feature importances
+│   ├── best_model.joblib               # Synced winning Pipeline
+│   └── metadata.json                   # Config, metrics, OOF intervals, city stats
+├── pages/
+│   ├── 0_Overview.py                   # Editorial landing showcase & quick estimate
+│   ├── 1_Property_Valuation.py
+│   ├── 2_Market_Insights.py
+│   ├── 3_Compare_Properties.py
+│   ├── 4_Investment_Analyzer.py
+│   ├── 5_EMI_Calculator.py
+│   ├── 6_Explainable_AI.py
+│   ├── 7_AI_Assistant.py
+│   ├── 8_Prediction_History.py
+│   ├── 9_Bulk_Prediction.py
+│   ├── 10_Model_Performance.py
+│   └── 11_Admin_Monitoring.py
+├── src/
+│   ├── config.py                       # OS-safe paths, bounds & constants
+│   ├── data_utils.py                   # Dataset loader & inspection report
+│   ├── eda.py                          # Reproducible EDA visualizations
+│   ├── preprocessing.py                # Feature engineering + TargetEncoder/OHE pipeline
+│   ├── validation.py                   # Single & bulk CSV validation
+│   ├── train.py                        # 5-model tuning, Nested CV & OOF interval calibration
+│   ├── evaluate.py                     # Overall & city-wise metrics + plots
+│   ├── predict.py                      # Cached inference, What-If & bulk prediction
+│   ├── explainability.py               # SHAP local & global explanations
+│   ├── investment.py                   # Rental yield & cash-flow calculations
+│   ├── emi.py                          # Reducing-balance EMI & amortization
+│   ├── market_analysis.py              # Historical market queries & drift checks
+│   ├── storage.py                      # Session-isolated SQLite history
+│   ├── report_generator.py             # Downloadable PDF valuation reports
+│   ├── assistant.py                    # Data-grounded real estate assistant
+│   └── ui_helpers.py                   # Shared Streamlit cache & Plotly styling
 ├── reports/
-│   ├── eda_summary.txt
-│   ├── model_comparison.csv
-│   └── visualizations/             # 11 saved EDA & evaluation charts
+│   ├── TECHNICAL_AUDIT.md              # Stage 1 architectural & ML audit
+│   ├── model_comparison.csv            # 5-model CV & untouched test metrics
+│   ├── city_wise_metrics.csv           # Per-city untouched test metrics
+│   └── visualizations/                 # Saved EDA & model diagnostic PNGs
+├── static/                             # Architectural showcase images
 ├── tests/
-│   └── test_prediction.py          # Pytest unit & inference tests
-├── app.py                          # Decoupled Streamlit web application
-├── requirements.txt
-├── README.md
-└── .gitignore
+│   ├── test_prediction.py
+│   ├── test_preprocessing.py
+│   ├── test_validation.py
+│   ├── test_emi.py
+│   ├── test_investment.py
+│   └── test_app_pages.py
+└── notebooks/
+    └── exploratory_analysis.ipynb
 ```
 
 ---
 
-## Data Preprocessing & Feature Engineering Methodology
+## Machine Learning Methodology & Verified Results
 
-1. **Deduplication & Core Validity:** Exact duplicates (`3,828`) are removed prior to splitting so repeated listings never leak across train and test sets. Valid high-value luxury properties are intentionally preserved.
-2. **City-Stratified Split:** Reproducible `80/20` split (`23,308` train / `5,827` untouched test) stratified by `City`.
-3. **Training-Only Sanity Filter:** `114` extreme price-per-sqft scraping typos (`< INR 800/sqft` or `> INR 200,000/sqft`) are filtered **only from `X_train`**, leaving the test set completely untouched.
-4. **Stateless Row-Wise Engineering (`HousingFeatureEngineer`):**
-   - Resolves cross-city collisions (`CityLocation = City + " - " + Location`).
-   - Decodes sentinel `9 -> NaN` in all 35 amenity columns and adds `AmenitiesDisclosed` to preserve MNAR signal.
-   - Engineers `AreaPerBedroom`, `TotalAmenities`, and `FurnishingScore`.
-5. **Leak-Free `ColumnTransformer` (fit strictly on training data):**
-   - Numeric features → `SimpleImputer(strategy="median")` + `StandardScaler()`
-   - Binary/amenity features → `SimpleImputer(strategy="most_frequent")`
-   - `City` → `OneHotEncoder(handle_unknown="ignore")`
-   - `CityLocation` → `OneHotEncoder(handle_unknown="ignore", min_frequency=10)` (compressing `1,790` pairs to `441` stable location columns; `489` total features).
+### Dataset & Honest Schema Scope
+- **Volume:** `32,963` raw rows × `41` columns (`3,828` exact duplicates removed → `29,135` unique listings; `23,194` training rows after training-only extreme PPS typo filtering, `5,827` untouched test rows).
+- **Disguised Missingness:** `71.8%` of unique listings encode undisclosed amenities as sentinel `9`. `HousingFeatureEngineer` decodes `9 -> NaN` and adds an `AmenitiesDisclosed` MNAR flag.
+- **Schema Boundaries:** The source CSVs do **not** include Bathrooms, Balconies, Property Age, Floor Number, or Latitude/Longitude. EstateIQ derives a `FurnishingProxy` from 10 disclosed appliance indicators and renders a Locality × BHK heatmap instead of synthetic map coordinates.
 
----
+### 5-Model Benchmark (5-Fold CV & Untouched 20% Test Split)
 
-## Machine Learning Models & Verified Evaluation Results
+| Model | 5-Fold CV RMSE (L) | 5-Fold CV MAE (L) | 5-Fold CV R² | Test MAE (L) | Test MedAE (L) | Test RMSE (L) | Test R² | Test Log10-R² |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| **XGBoost** *(Selected)* | **176.98** | **55.59** | **0.2514** | **58.19** | 21.81 | **204.20** | **0.2207** | **0.3656** |
+| Gradient Boosting | 178.18 | 56.09 | 0.2425 | 58.65 | 22.05 | 208.74 | 0.1856 | 0.3596 |
+| HistGradientBoosting | 179.29 | 55.76 | 0.2329 | 59.10 | 21.63 | 206.49 | 0.2031 | 0.3641 |
+| Linear Regression (OHE) | 180.30 | 70.91 | 0.2222 | 74.46 | 33.42 | 212.76 | 0.1539 | -2.2947 |
+| Random Forest | 180.81 | 55.97 | 0.2198 | 58.86 | **21.20** | 209.28 | 0.1814 | 0.3540 |
 
-All three models were evaluated with identical 5-fold cross-validation (`KFold(n_splits=5, shuffle=True, random_state=42)`) and scored on the untouched `5,827`-row test set:
-
-| Model | 5-Fold CV RMSE (Lakhs) | 5-Fold CV MAE (Lakhs) | 5-Fold CV R² | Train R² | Test MAE (Lakhs) | Test MedAE (Lakhs) | Test RMSE (Lakhs) | Test R² | Test Log10-R² |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **Gradient Boosting** *(Selected)* | **179.43** | **56.33** | **0.2326** | 0.2909 | **59.20** | 21.98 | **209.84** | **0.1770** | **0.3613** |
-| Random Forest | 180.17 | 56.46 | 0.2253 | 0.3506 | 59.31 | **21.57** | 209.93 | 0.1763 | 0.3506 |
-| Linear Regression | 180.53 | 71.69 | 0.2203 | 0.2564 | 75.04 | 35.04 | 212.07 | 0.1594 | -3.3065 |
-
-### Why Gradient Boosting Won & Practical Interpretation
-- **Generalization over Training Fit:** Random Forest achieved higher training R² (`0.3506`) than Gradient Boosting (`0.2909`), but Gradient Boosting generalized better on both 5-fold CV and the untouched test set.
-- **Log-Target Transformation:** Wrapping tree ensembles in `TransformedTargetRegressor(log1p/expm1)` prevents luxury tail properties from dominating splits and guarantees positive predictions (whereas baseline Linear Regression produced `53` negative test predictions).
-- **Interpreting Accuracy:** Median Absolute Error is **`INR 21.98 Lakh`**, with residuals centered cleanly around zero (`log10(Actual/Predicted)` median `-0.015`). Raw RMSE (`INR 209.84 Lakh`) and R² (`0.177`) reflect unobserved structural attributes (floor number, building age, furnishing condition) plus ~0.4–1% scraped order-of-magnitude price typos present in the untouched test split (`R² = 0.2521` on clean price/sqft test rows).
+- **Nested Cross-Validation (3 outer × 3 inner folds):** XGBoost achieved `178.30 L` RMSE (`R² = 0.2461`) vs. HistGradientBoosting `181.11 L` (`R² = 0.2228`).
+- **Clean-PPS Test Slice (excluding ~0.4% scraped extreme typos):** XGBoost reaches `R² = 0.2925`, `MAE = INR 55.47 L`.
+- **City-Wise Test Performance (XGBoost):**
+  - **Hyderabad:** `R² = 0.8336`, `Log10-R² = 0.8420`, `MedAE = INR 9.17 L` (95.8% disclosed amenities)
+  - **Bangalore:** `R² = 0.4742`, `MedAE = INR 20.33 L`
+  - **Chennai:** `R² = 0.4350`, `MedAE = INR 13.98 L`
+  - **Delhi:** `Log10-R² = 0.5091`, `MedAE = INR 19.67 L`
+  - **Mumbai:** `Log10-R² = 0.2668`, `MedAE = INR 37.99 L`
+  - **Kolkata:** `R² = -0.0410`, `MedAE = INR 21.64 L` (99.1% undisclosed amenities)
 
 ---
 
-## Installation & Execution (Windows 11 / VS Code)
+## Local Execution (Windows 11 / macOS / Linux)
 
 ```powershell
-cd "c:\vs code\Intership_Projects\House-Price-Predictor"
-
 # 1. Create and activate virtual environment
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 
-# 2. Install dependencies
+# 2. Install pinned dependencies
 pip install -r requirements.txt
 
-# 3. Inspect dataset
-python -m src.data_utils
-
-# 4. Generate EDA charts & summary
+# 3. (Optional) Re-run EDA and model training
 python -m src.eda
-
-# 5. Verify preprocessing pipeline
-python -m src.preprocessing
-
-# 6. Train, tune, evaluate & save model artifacts
 python -m src.train
 
-# 7. Run sample CLI predictions
-python -m src.predict
-
-# 8. Run unit tests
+# 4. Run full automated test suite
 pytest -v
 
-# 9. Launch optional Streamlit web app
+# 5. Launch EstateIQ locally
 streamlit run app.py
 ```
 
 ---
 
-## Sample Prediction Usage (Python API)
+## Streamlit Community Cloud Deployment
 
-```python
-from src.predict import predict_house_price
-
-result = predict_house_price({
-    "City": "Mumbai",
-    "Location": "Andheri West",
-    "Area": 1150,
-    "No. of Bedrooms": 2,
-    "Resale": 1,
-    "CarParking": 1,
-    "LiftAvailable": 1,
-})
-print(result["formatted_price"], "|", result["estimated_price_per_sqft"])
-```
-
----
-
-## Future Improvements
-
-- Add external micro-market features (metro station distance, property age, floor level, builder tier).
-- Benchmark **XGBoost / LightGBM / CatBoost** and **Huber / quantile loss** to improve robustness against scraped portal typos and output prediction intervals (e.g., 10th–90th percentile price range).
-- Containerize the Streamlit + FastAPI inference service with Docker and add GitHub Actions CI for automated `pytest` checks.
+1. Push the repository (`app.py`, `pages/`, `src/`, `models/`, `artifacts/`, `data/house_data.csv`, `static/`, `.streamlit/config.toml`, `requirements.txt`) to GitHub.
+2. Go to [share.streamlit.io](https://share.streamlit.io) and click **Create app**.
+3. Select repository `Arup-spec/House-Price-Predictor`, branch `main`, and main file path `app.py`.
+4. Under **Advanced settings**, select **Python 3.13** (matching `requirements.txt`).
+5. Optional secrets (under **App settings → Secrets**):
+   ```toml
+   ESTATEIQ_ADMIN_PASSWORD = "your-strong-passphrase"
+   ```
+6. Click **Deploy**. All paths resolve dynamically via `pathlib.Path` with zero hardcoded local OS paths.

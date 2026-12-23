@@ -13,15 +13,22 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = PROJECT_ROOT / "data"
 RAW_DATA_DIR = DATA_DIR / "raw"
+PROCESSED_DATA_DIR = DATA_DIR / "processed"
 DATASET_PATH = DATA_DIR / "house_data.csv"
+DB_PATH = PROCESSED_DATA_DIR / "estateiq.db"
 
 ARTIFACTS_DIR = PROJECT_ROOT / "artifacts"
 MODEL_PATH = ARTIFACTS_DIR / "best_model.joblib"
 METADATA_PATH = ARTIFACTS_DIR / "metadata.json"
 
+MODELS_DIR = PROJECT_ROOT / "models"
+BEST_MODEL_PATH = MODELS_DIR / "best_model.joblib"
+PREPROCESSOR_PATH = MODELS_DIR / "preprocessing_pipeline.joblib"
+
 REPORTS_DIR = PROJECT_ROOT / "reports"
 VISUALIZATIONS_DIR = REPORTS_DIR / "visualizations"
 MODEL_COMPARISON_PATH = REPORTS_DIR / "model_comparison.csv"
+CITY_WISE_METRICS_PATH = REPORTS_DIR / "city_wise_metrics.csv"
 
 # ---------------------------------------------------------------------------
 # Real-World Indian Metropolitan Housing Dataset Sources
@@ -102,6 +109,20 @@ FURNISHING_INDICATOR_COLUMNS = [
 ]
 
 # ---------------------------------------------------------------------------
+# Supported cities & strict input validation bounds
+SUPPORTED_CITIES = [
+    "Bangalore",
+    "Chennai",
+    "Delhi",
+    "Hyderabad",
+    "Kolkata",
+    "Mumbai",
+]
+MIN_AREA_SQFT = 100.0
+MAX_AREA_SQFT = 50000.0
+MIN_BEDROOMS = 1
+MAX_BEDROOMS = 15
+
 # Reproducibility, Preprocessing & Modeling Constants
 # ---------------------------------------------------------------------------
 RANDOM_STATE = 42

@@ -1,0 +1,25 @@
+# Virtual environment
+.venv/
+venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints/
+
+# Environment variables / secrets
+.env
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+
+# Large or regenerated artifacts (keep metadata tracked if desired)
+# Uncomment the lines below if you prefer not to commit binary models
+# artifacts/*.joblib

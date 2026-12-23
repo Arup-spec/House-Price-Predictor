@@ -1,0 +1,43 @@
+==========================================================================
+EXPLORATORY DATA ANALYSIS (EDA) SUMMARY REPORT
+==========================================================================
+Raw rows loaded                 : 32,963
+Exact duplicate rows removed    : 3,828 (11.6%)
+Unique rows analyzed            : 29,135
+Unique (City, Location) pairs   : 1,790
+Price skewness (raw INR)        : 13.92
+Price skewness (log10 INR)      : 0.91
+Area skewness (sqft)            : 3.55
+Listings with Price/sqft < 800  : 97 (0.33%)
+Listings with Price/sqft > 1.5L : 67 (0.23%)
+
+--- City-wise Summary (Deduplicated) ---
+           Listings  MedianPriceLakhs  MeanPriceLakhs  MedianArea  MedianPricePerSqFt
+City                                                                                 
+Mumbai         6925              95.0           152.6       902.0             10613.6
+Hyderabad      1998              78.7           101.4      1500.0              5110.5
+Delhi          4109              78.0           181.4      1100.0              7001.5
+Bangalore      5521              73.0           108.1      1332.0              5345.1
+Chennai        4307              58.5            89.3      1092.0              5419.4
+Kolkata        6275              49.2            79.1      1137.0              4314.5
+
+--- Pearson Correlation with log10(Price) ---
+AmenityCount       0.355
+Area               0.316
+Gymnasium          0.266
+SwimmingPool       0.259
+CarParking         0.222
+AC                 0.216
+No. of Bedrooms    0.213
+LiftAvailable      0.155
+Resale             0.113
+
+--- Saved Visualizations ---
+  - C:\vs code\Intership_Projects\House-Price-Predictor\reports\visualizations\01_missing_values_analysis.png
+  - C:\vs code\Intership_Projects\House-Price-Predictor\reports\visualizations\02_price_distribution.png
+  - C:\vs code\Intership_Projects\House-Price-Predictor\reports\visualizations\03_correlation_heatmap.png
+  - C:\vs code\Intership_Projects\House-Price-Predictor\reports\visualizations\04_area_vs_price.png
+  - C:\vs code\Intership_Projects\House-Price-Predictor\reports\visualizations\05_bedroom_price_comparison.png
+  - C:\vs code\Intership_Projects\House-Price-Predictor\reports\visualizations\06_location_city_price_comparison.png
+  - C:\vs code\Intership_Projects\House-Price-Predictor\reports\visualizations\07_outlier_visualization.png
+==========================================================================

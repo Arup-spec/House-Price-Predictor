@@ -1,0 +1,22 @@
+[theme]
+base = "light"
+primaryColor = "#1A6BFF"
+backgroundColor = "#F7F7F5"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#111317"
+linkColor = "#1A6BFF"
+borderColor = "#E3E5EA"
+font = "'Plus Jakarta Sans':https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+headingFont = "'Plus Jakarta Sans':https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+codeFont = "'JetBrains Mono':https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap"
+baseFontSize = 15
+baseRadius = "14px"
+buttonRadius = "full"
+paddingTop = "0.5rem"
+paddingBottom = "2rem"
+showWidgetBorder = true
+chartCategoricalColors = ["#1A6BFF", "#0B0C0E", "#10B981", "#F59E0B", "#6366F1", "#EC4899"]
+chartSequentialColors = ["#EEF4FF", "#D9E6FF", "#B4CEFF", "#85AEFF", "#5289FF", "#1A6BFF", "#0F53D9", "#0B3FA8", "#082D78", "#041B4B"]
+
+[server]
+enableStaticServing = true
